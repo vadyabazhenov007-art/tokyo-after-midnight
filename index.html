@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TOKYO — AFTER MIDNIGHT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="scene-canvas" aria-label="Интерактивная 3D-сцена TOKYO — AFTER MIDNIGHT"></canvas>
+
+    <!-- Loading curtain -->
+    <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+      <div class="loading-inner">
+        <div class="loading-jp">東京・深夜二時</div>
+        <div class="loading-title">TOKYO <span class="loading-dash">—</span> AFTER MIDNIGHT</div>
+        <div class="loading-track"><div id="loading-bar" class="loading-bar"></div></div>
+        <div id="loading-status" class="loading-status">Инициализация сцены…</div>
+      </div>
+    </div>
+
+    <!-- Minimalist editorial HUD -->
+    <header id="hud-header" class="hud-header">
+      <div class="brand-badge">
+        <div class="brand-top">
+          <span class="live-dot" id="live-dot"></span>
+          <span class="brand-jp">東京・深夜二時</span>
+          <span class="brand-sep">/</span>
+          <span class="brand-time" id="hud-time-label">02:14</span>
+        </div>
+        <h1 class="brand-title">TOKYO <span>—</span> AFTER MIDNIGHT</h1>
+        <p class="brand-sub" id="hud-sub">Кинематографическая диорама · WebGL</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-audio" class="icon-btn" type="button" title="Звук (M)" aria-label="Включить или выключить звук" aria-pressed="false">
+          <svg class="icon icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <svg class="icon icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button id="btn-hud-toggle" class="icon-btn" type="button" title="Скрыть интерфейс (H)" aria-label="Скрыть или показать интерфейс" aria-pressed="false">
+          <svg class="icon icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Shot pills (minimal, top-left bottom edge / bottom-left) -->
+    <nav id="shot-strip" class="shot-strip" aria-label="Ракурсы камеры">
+      <button class="shot-pill active" data-shot="0" type="button"><span class="shot-num">01</span>Угол</button>
+      <button class="shot-pill" data-shot="1" type="button"><span class="shot-num">02</span>Отражения</button>
+      <button class="shot-pill" data-shot="2" type="button"><span class="shot-num">03</span>Переулок</button>
+      <button class="shot-pill" data-shot="3" type="button"><span class="shot-num">04</span>Диорама</button>
+    </nav>
+
+    <!-- Primary bottom control dock -->
+    <footer id="hud-dock" class="hud-dock" role="toolbar" aria-label="Управление сценой">
+      <div class="control-group">
+        <span class="group-label">Камера</span>
+        <div class="segmented" role="group" aria-label="Режим камеры">
+          <button id="btn-cam-cine" class="seg-btn active" type="button" aria-pressed="true">Кино</button>
+          <button id="btn-cam-free" class="seg-btn" type="button" aria-pressed="false">Свободная</button>
+        </div>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="control-group slider-group">
+        <div class="slider-header">
+          <span class="group-label">Дождь</span>
+          <span id="rain-value" class="slider-value">85%</span>
+        </div>
+        <input id="slider-rain" class="range-input" type="range" min="0" max="100" step="1" value="85" aria-label="Интенсивность дождя" />
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="control-group">
+        <span class="group-label">Неон</span>
+        <button id="btn-neon" class="toggle-pill active" type="button" aria-pressed="true" aria-label="Переключить неоновое освещение">
+          <span class="toggle-dot"></span>
+          <span id="neon-label">Вкл</span>
+        </button>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="control-group">
+        <span class="group-label">Время</span>
+        <div class="segmented" role="group" aria-label="Время суток">
+          <button id="btn-time-night" class="seg-btn active" type="button" aria-pressed="true">Ночь</button>
+          <button id="btn-time-dawn" class="seg-btn" type="button" aria-pressed="false">Рассвет</button>
+        </div>
+      </div>
+    </footer>
+
+    <div id="hud-hint" class="hud-hint">Мышь — обзор · Колёсико — зум · C — камера · N — неон · T — рассвет · H — интерфейс</div>
+
+    <!-- Restore button visible only when HUD hidden -->
+    <button id="btn-hud-restore" class="hud-restore" type="button" aria-label="Показать интерфейс">
+      <span>Показать UI</span>
+      <kbd>H</kbd>
+    </button>
+
+    <div id="webgl-error" class="webgl-error" hidden>
+      <div>
+        <h2>WebGL недоступен</h2>
+        <p id="webgl-error-msg">Не удалось инициализировать 3D-рендер в этом браузере.</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
